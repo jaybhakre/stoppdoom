@@ -3,23 +3,23 @@ import tired from '../../readme-content/app_screenshots/pixel_frame_20261206_013
 import exhausted from '../../readme-content/app_screenshots/pixel_frame_20261206_013249.png'
 import overBudget from '../../readme-content/app_screenshots/pixel_frame_20261206_013259.png'
 import island from '../../readme-content/app_screenshots/pixel_frame_20261206_025340.png'
-import insights from '../../readme-content/app_screenshots/pixel_frame_20261206_023732.png'
-import limits from '../../readme-content/app_screenshots/pixel_frame_20261206_023817.png'
-import sounds from '../../readme-content/app_screenshots/pixel_frame_20261206_023647.png'
-import time from '../../readme-content/app_screenshots/pixel_frame_20261206_023715.png'
 import widgets from '../../readme-content/app_screenshots/pixel_frame_20261206_023839.png'
 
+const sageHome = { src: home, title: 'Sage palette', theme: 'Light', alt: 'Home with a sage mascot, daily view budget, and scrolling time' }
+const purpleHome = { src: exhausted, title: 'Exhausted palette', theme: 'Light', alt: 'Home screen in purple as the daily budget runs low' }
+
+export const heroScreenshots = [
+  { ...sageHome, caption: 'Daily overview · Sage' },
+  { ...purpleHome, caption: 'Daily overview · Purple' },
+]
+
 export const screenshots = [
-  { src: home, title: 'Home', theme: 'Light', alt: 'Home with a sage mascot, daily view budget, and scrolling time' },
-  { src: island, title: 'Doom Island', theme: 'Dark', alt: 'Expanded Doom Island over a Reel, showing the view count and session time' },
-  { src: insights, title: 'Insights', theme: 'Light', alt: 'Daily scrolling chart and peak scrolling hour' },
-  { src: limits, title: 'App time limits', theme: 'Light', alt: 'Time limits and Pause Points for selected Android apps' },
-  { src: time, title: 'Time dashboard', theme: 'Light', alt: 'Completed years, time left today, and monthly calendar' },
-  { src: widgets, title: 'Android widgets', theme: 'Dark', alt: 'Home screen widgets for videos, scrolling time, longest session, and time left today' },
-  { src: sounds, title: 'Doom Sounds', theme: 'Light', alt: 'Sound cue, volume, and haptics settings' },
+  sageHome,
   { src: tired, title: 'Tired palette', theme: 'Light', alt: 'Home screen in yellow after using half the daily view budget' },
-  { src: exhausted, title: 'Exhausted palette', theme: 'Light', alt: 'Home screen in purple as the daily budget runs low' },
+  purpleHome,
   { src: overBudget, title: 'Over budget palette', theme: 'Light', alt: 'Home screen in pink after exceeding the daily view budget' },
+  { src: island, title: 'Doom Island', theme: 'Dark', alt: 'Expanded Doom Island over a Reel, showing the view count and session time' },
+  { src: widgets, title: 'Android widgets', theme: 'Dark', alt: 'Home screen widgets for videos, scrolling time, longest session, and time left today' },
 ]
 
 export const links = {

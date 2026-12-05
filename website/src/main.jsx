@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import mascot from '../../assets/icon/appicon.png'
 import interLicense from '../../assets/fonts/OFL.txt?url'
-import { links, roadmap, screenshots, steps } from './content.js'
+import { heroScreenshots, links, roadmap, screenshots, steps } from './content.js'
 import { getLatestApk, releasesPage, repository } from './releases.js'
 import './styles.css'
 
@@ -63,10 +63,9 @@ function Hero({ apk }) {
       <motion.figure className="hero-visual" initial={reducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.52, ease: 'easeOut' }}>
         <div className="hero-screens">
-          <Screenshot shot={screenshots[0]} eager />
-          <Screenshot shot={screenshots[1]} eager />
+          {heroScreenshots.map((shot) => <Screenshot key={shot.src} shot={shot} eager />)}
         </div>
-        <figcaption><span>Daily overview</span><span>Doom Island</span></figcaption>
+        <figcaption>{heroScreenshots.map((shot) => <span key={shot.src}>{shot.caption}</span>)}</figcaption>
       </motion.figure>
     </section>
   )
