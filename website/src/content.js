@@ -5,8 +5,8 @@ import overBudget from '../../readme-content/app_screenshots/pixel_frame_2026120
 import island from '../../readme-content/app_screenshots/pixel_frame_20261206_025340.png'
 import widgets from '../../readme-content/app_screenshots/pixel_frame_20261206_023839.png'
 
-const sageHome = { src: home, title: 'Sage palette', theme: 'Light', alt: 'Home with a sage mascot, daily view budget, and scrolling time' }
-const purpleHome = { src: exhausted, title: 'Exhausted palette', theme: 'Light', alt: 'Home screen in purple as the daily budget runs low' }
+const sageHome = { src: home, title: 'Sage palette', alt: 'Home with a sage mascot, daily view budget, and scrolling time' }
+const purpleHome = { src: exhausted, title: 'Exhausted palette', alt: 'Home screen in purple as the daily budget runs low' }
 
 export const heroScreenshots = [
   { ...sageHome, caption: 'Daily overview · Sage' },
@@ -15,11 +15,11 @@ export const heroScreenshots = [
 
 export const screenshots = [
   sageHome,
-  { src: tired, title: 'Tired palette', theme: 'Light', alt: 'Home screen in yellow after using half the daily view budget' },
+  { src: tired, title: 'Tired palette', alt: 'Home screen in yellow after using half the daily view budget' },
   purpleHome,
-  { src: overBudget, title: 'Over budget palette', theme: 'Light', alt: 'Home screen in pink after exceeding the daily view budget' },
-  { src: island, title: 'Doom Island', theme: 'Dark', alt: 'Expanded Doom Island over a Reel, showing the view count and session time' },
-  { src: widgets, title: 'Android widgets', theme: 'Dark', alt: 'Home screen widgets for videos, scrolling time, longest session, and time left today' },
+  { src: overBudget, title: 'Over budget palette', alt: 'Home screen in pink after exceeding the daily view budget' },
+  { src: island, title: 'Doom Island', alt: 'Expanded Doom Island over a Reel, showing the view count and session time' },
+  { src: widgets, title: 'Android widgets', alt: 'Home screen widgets for videos, scrolling time, longest session, and time left today' },
 ]
 
 export const links = {

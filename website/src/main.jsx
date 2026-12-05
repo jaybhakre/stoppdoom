@@ -72,11 +72,9 @@ function Hero({ apk }) {
 }
 
 function Gallery() {
-  const [theme, setTheme] = useState('All')
   const [view, setView] = useState(null)
   const dialog = useRef(null)
   const trigger = useRef(null)
-  const filtered = theme === 'All' ? screenshots : screenshots.filter((shot) => shot.theme === theme)
 
   useEffect(() => {
     if (view && dialog.current && !dialog.current.open) dialog.current.showModal()
@@ -89,23 +87,18 @@ function Gallery() {
 
   return (
     <section className="shell section" id="screenshots" aria-labelledby="gallery-title">
-      <header className="section-heading gallery-heading">
-        <div><p className="eyebrow">Screenshots</p><h2 id="gallery-title">A closer look.</h2></div>
-        <div className="filter" role="group" aria-label="Screenshot theme">
-          {['All', 'Light', 'Dark'].map((option) => (
-            <button key={option} type="button" aria-pressed={theme === option} onClick={() => setTheme(option)}>{option}</button>
-          ))}
-        </div>
+      <header className="section-heading">
+        <p className="eyebrow">Screenshots</p>
+        <h2 id="gallery-title">A closer look.</h2>
       </header>
-      <p className="sr-only" role="status">{filtered.length} screenshots shown</p>
       <div className="gallery-grid">
-        {filtered.map((shot) => (
+        {screenshots.map((shot) => (
           <figure className="gallery-card" key={shot.src}>
-            <button className="gallery-image" type="button" aria-label={`Enlarge ${shot.title}, ${shot.theme.toLowerCase()} theme`}
+            <button className="gallery-image" type="button" aria-label={`Enlarge ${shot.title}`}
               onClick={(event) => { trigger.current = event.currentTarget; setView(shot) }}>
               <Screenshot shot={shot} />
             </button>
-            <figcaption><span>{shot.title}</span><small>{shot.theme}</small></figcaption>
+            <figcaption>{shot.title}</figcaption>
           </figure>
         ))}
       </div>
@@ -114,7 +107,7 @@ function Gallery() {
         {view && (
           <div className="viewer-inner">
             <header className="flex items-center justify-between gap-4">
-              <h3 id="viewer-title">{view.title} <span>· {view.theme}</span></h3>
+              <h3 id="viewer-title">{view.title}</h3>
               <button type="button" onClick={() => dialog.current.close()} aria-label="Close screenshot"><X size={22} /></button>
             </header>
             <Screenshot shot={view} eager />

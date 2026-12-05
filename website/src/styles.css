@@ -74,25 +74,18 @@ p { line-height: 1.65; }
 .feature-grid h3, .steps h3 { font-weight: 740; font-size: 1.125rem; letter-spacing: -.035em; line-height: 1.22; }
 .feature-grid p, .steps p { margin-top: .4rem; color: var(--muted); }
 
-.gallery-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-.filter { display: flex; gap: .15rem; border: 1px solid var(--line); padding: .25rem; border-radius: 999px; }
-.filter button { min-height: 2.35rem; padding: .3rem .85rem; border-radius: 999px; color: var(--muted); font-size: .875rem; font-weight: 670; transition: background-color 180ms ease, color 180ms ease; }
-.filter button[aria-pressed="true"] { background: var(--color-sage); color: #27351f; }
-.filter button:not([aria-pressed="true"]):hover { background: #eeeee7; }
 .gallery-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .85rem; }
 .gallery-card { min-width: 0; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
 .gallery-image { display: block; width: 100%; overflow: hidden; background: #eeefe6; }
 .gallery-image:focus-visible { outline-offset: -3px; }
 .gallery-image img { width: 100%; height: auto; transition: transform 240ms ease; }
 @media (hover: hover) { .gallery-image:hover img { transform: scale(1.045); } }
-.gallery-card figcaption { display: flex; flex-wrap: wrap; gap: 0 .5rem; justify-content: space-between; align-items: baseline; padding: .75rem; font-size: .875rem; font-weight: 680; }
-.gallery-card small { color: var(--muted); font-size: .8125rem; font-weight: 500; }
+.gallery-card figcaption { padding: .75rem; font-size: .875rem; font-weight: 680; }
 .viewer { position: fixed; inset: 0; margin: auto; max-width: min(90vw, 29rem); max-height: 92dvh; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); }
 .viewer::backdrop { background: #20231ce0; }
 .viewer-inner { display: grid; justify-items: center; }
 .viewer-inner header { width: 100%; padding: .65rem 1rem 0; }
 .viewer-inner h3 { font-weight: 720; }
-.viewer-inner h3 span { color: var(--muted); font-weight: 500; }
 .viewer-inner button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
 .viewer-inner button:hover { background: var(--color-sage); }
 .viewer-inner img { height: auto; max-height: 78dvh; width: auto; max-width: 100%; object-fit: contain; }
