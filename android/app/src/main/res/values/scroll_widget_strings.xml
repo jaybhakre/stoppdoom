@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_example">Widget preview with example data</string>
+    <string name="scroll_widget_name">Videos today</string>
+    <string name="scroll_widget_description">Today’s recorded Reels and Shorts, with a breakdown by feed.</string>
+    <string name="scroll_widget_accessibility">%1$s videos today. Instagram Reels: %2$s. YouTube Shorts: %3$s.</string>
+    <string name="scrolling_time_widget_name">Scrolling today</string>
+    <string name="scrolling_time_widget_description">Today’s scrolling time and the last seven days of recorded activity.</string>
+    <string name="scrolling_time_widget_period">Last 7 days</string>
+    <string name="longest_session_widget_name">Longest session</string>
+    <string name="longest_session_widget_description">Today’s longest scrolling session and recent session lengths.</string>
+    <string name="activity_widget_loading">stoppdoom.</string>
+    <string name="activity_widget_no_data">%1$s. No recorded activity available.</string>
+    <string name="activity_widget_accessibility">%1$s: %2$s.</string>
+    <string name="activity_widget_seconds">%1$ds</string>
+    <string name="activity_widget_hours_minutes">%1$dh %2$dm</string>
+</resources>

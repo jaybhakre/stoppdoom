@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_widget_name">Time left today</string>
+    <string name="today_widget_description">A wavy countdown to local midnight. Resize for a wider layout with the percentage remaining.</string>
+    <string name="today_widget_today">Today</string>
+    <string name="today_widget_left">left today</string>
+    <string name="today_widget_midnight">Until midnight</string>
+    <string name="today_widget_of_day">of day</string>
+    <string name="today_widget_remaining">remaining</string>
+    <string name="today_widget_under_minute">&lt;1m</string>
+    <string name="today_widget_minutes">%1$dm</string>
+    <string name="today_widget_hours_minutes">%1$dh %2$02dm</string>
+    <string name="today_widget_accessibility">Today: %1$s left until midnight. %2$s of the day remaining.</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="probe_description">Tracks Reels and Shorts using visible controls and page positions. Shows app time limits and Pause Points in selected apps when configured. Tracking data stays on this device. Disable this service here at any time.</string>
+</resources>
