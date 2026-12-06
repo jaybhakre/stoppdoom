@@ -10,5 +10,13 @@ export default defineConfig({
   base: pagesPath === undefined ? './' : pagesPath ? `/${pagesPath}/` : '/',
   plugins: [react(), tailwindcss()],
   server: { fs: { allow: [repositoryRoot] } },
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: {
+      input: {
+        home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('./privacy/index.html', import.meta.url)),
+      },
+    },
+  },
 })

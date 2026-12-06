@@ -203,7 +203,7 @@ function App() {
           <nav aria-label="Footer" className="footer-links">
             <a href={links.feedback}>Feedback</a><a href={links.coffee}>Buy me a coffee</a><a href={links.chai}>Support in India</a>
             <a href={repository}>GitHub</a>
-            <a href="#privacy">Privacy</a>
+            <a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy policy</a>
             <a href={interLicense}>Font license</a>
           </nav>
         </div>

@@ -150,3 +150,12 @@ p { line-height: 1.65; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+.policy { max-width: 48rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
+.policy h1 { font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; }
+.policy section { border-top: 1px solid var(--line); padding-block: 1.45rem; }
+.policy h2 { font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 760; }
+.policy p { margin-top: .6rem; }
+.policy dt { margin-top: .9rem; font-weight: 700; }
+.policy dd, .policy li { margin-top: .3rem; line-height: 1.65; }
+.policy ul { padding-left: 1.2rem; list-style: disc; }
