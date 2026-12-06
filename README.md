@@ -87,6 +87,47 @@ flowchart TD
 
 Requires **Android 7.0+ (API 24+)**. Download the signed APK asset from [GitHub Releases](https://github.com/jaybhakre/stoppdoom/releases).
 
+### Installation via ADB
+
+1. Download and extract [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) for your computer. Put `Stoppdoom-1.0.0-beta.2.apk` in the extracted `platform-tools` folder.
+2. On your phone, enable **Developer options** (usually by tapping **Build number** seven times under **About phone**), then turn on **USB debugging**. Connect the phone over USB, unlock it, and approve the debugging prompt for your computer. [Android’s ADB guide](https://developer.android.com/tools/adb#Enabling)
+3. Open a terminal in `platform-tools`. Run the first command and confirm your phone is listed as `device`, then run the second command to install.
+
+   **Windows (PowerShell)**
+
+   ```powershell
+   .\adb.exe devices
+   .\adb.exe install -r Stoppdoom-1.0.0-beta.2.apk
+   ```
+
+   **Linux and macOS (Terminal)**
+
+   ```sh
+   ./adb devices
+   ./adb install -r Stoppdoom-1.0.0-beta.2.apk
+   ```
+
+   If ADB is already on your `PATH`, use `adb devices` and `adb install -r Stoppdoom-1.0.0-beta.2.apk` from the folder containing the APK.
+
+4. After installation, turn **USB debugging** off in Developer options.
+
+### First-time setup
+
+Android restricts sensitive permissions for some sideloaded apps as a security precaution. Stoppdoom uses Accessibility to count short-form video views and display interventions you configure. If Accessibility is already available, skip steps 1–4. Menu names and locations can vary by Android version and manufacturer. [Android’s guide to restricted settings](https://support.google.com/android/answer/12623953)
+
+If Android restricts Accessibility for Stoppdoom, follow these steps after installing the APK and before opening the app:
+
+1. Open **Settings → Apps → See all apps**.
+2. Select **Stoppdoom**.
+3. Tap the **three-dot menu** in the top-right corner.
+4. Select **Allow restricted settings** and authenticate if prompted.
+5. Open Stoppdoom and start onboarding.
+6. Review the Accessibility disclosure. If you agree, enable the service in Android Settings, then return to Stoppdoom to finish onboarding.
+
+Keep Play Protect enabled. A Play Protect appeal is pending. [Stoppdoom privacy policy](https://jaybhakre.github.io/stoppdoom/privacy/)
+
+### Standard installation
+
 1. Open the signed APK on your Android device and follow the install prompt.
 2. Open Stoppdoom and enable its **Accessibility service** when prompted to track supported feeds.
 3. Grant **Usage Access** if you want app time measurement and limits.
