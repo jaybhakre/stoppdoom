@@ -35,13 +35,10 @@ export const links = {
   coffee: 'https://buymeacoffee.com/stoppdoom',
   chai: 'https://kulhad.co/stoppdoom',
   pip: 'https://support.google.com/youtube/answer/7552722',
+  platformTools: 'https://developer.android.com/tools/releases/platform-tools',
+  adb: 'https://developer.android.com/tools/adb#Enabling',
+  restrictedSettings: 'https://support.google.com/android/answer/12623953',
 }
-
-export const steps = [
-  ['Install the APK', 'Open the signed APK on Android 7.0 or later and follow the install prompt.'],
-  ['Enable Accessibility', 'In Stoppdoom’s setup, enable its Accessibility service to detect Reels and Shorts and show overlays and pauses.'],
-  ['Choose what to track', 'Select your feeds and budgets. Grant optional Usage Access for app time limits, then confirm tracking is active on Home.'],
-]
 
 export const roadmap = [
   'More customizable home-screen widgets',

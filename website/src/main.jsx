@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import mascot from '../../assets/icon/appicon.png'
 import interLicense from '../../assets/fonts/OFL.txt?url'
-import { heroScreenshots, links, roadmap, screenshots, steps } from './content.js'
+import { heroScreenshots, links, roadmap, screenshots } from './content.js'
 import { getLatestApk, releasesPage, repository } from './releases.js'
 import './styles.css'
 
@@ -24,11 +24,11 @@ function Brand() {
   return <a className="brand" href="#top"><img src={mascot} width="40" height="40" alt="" /><span>stoppdoom.</span></a>
 }
 
-function DownloadLink({ apk, compact = false }) {
+function DownloadLink({ apk }) {
   return (
-    <a className={compact ? 'button compact' : 'button'} href={apk || releasesPage}>
-      <Download size={compact ? 16 : 19} aria-hidden="true" />
-      {compact ? 'Download APK' : 'Download for Android'}
+    <a className="button" href={apk || releasesPage}>
+      <Download size={19} aria-hidden="true" />
+      Download for Android
     </a>
   )
 }
@@ -124,11 +124,55 @@ function Install({ apk }) {
       <SectionHeading label="Installation" title="Set up Stoppdoom.">
         <p>Android 7.0 or later. Use the signed APK from GitHub Releases.</p>
       </SectionHeading>
-      <ol className="steps">{steps.map(([title, copy]) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
-      <div className="install-note">
-        <DownloadLink apk={apk} />
-        <p>Replacing a debug build? Export any history you want to keep before uninstalling it.</p>
+
+      <div className="install-methods">
+        <div className="install-panel">
+          <h3>Install on your phone</h3>
+          <p>Download the signed APK on your Android device. Open it and follow Android’s install prompt.</p>
+          <DownloadLink apk={apk} />
+        </div>
+        <details className="install-panel install-expand">
+          <summary>Installation via ADB <ChevronDown size={20} aria-hidden="true" /></summary>
+          <ol>
+            <li>Download and extract <a className="text-link" href={links.platformTools}>Android SDK Platform Tools</a>. Put the signed APK in the extracted <code>platform-tools</code> folder.</li>
+            <li>Enable Developer options and USB debugging. Connect and unlock your phone, then approve the debugging prompt for your computer. <a className="text-link" href={links.adb}>Android’s ADB guide</a></li>
+            <li>Open a terminal in <code>platform-tools</code>. Run the first command and confirm your phone is listed as <code>device</code>, then run the second command to install. If you downloaded a newer APK, use its filename.</li>
+          </ol>
+          <div className="install-commands">
+            <div>
+              <h4>Windows PowerShell</h4>
+              <pre><code>{String.raw`.\adb.exe devices
+.\adb.exe install -r Stoppdoom-1.0.0-beta.2.apk`}</code></pre>
+            </div>
+            <div>
+              <h4>Linux and macOS</h4>
+              <pre><code>{`./adb devices
+./adb install -r Stoppdoom-1.0.0-beta.2.apk`}</code></pre>
+            </div>
+          </div>
+          <p>If ADB is already on your <code>PATH</code>, use <code>adb devices</code> and <code>adb install -r Stoppdoom-1.0.0-beta.2.apk</code> from the folder containing the APK.</p>
+          <p><strong>After installation, turn off USB debugging.</strong></p>
+        </details>
       </div>
+
+      <div className="install-panel setup-panel">
+        <h3>First-time setup</h3>
+        <p>Android restricts sensitive permissions for some sideloaded apps as a security precaution. Stoppdoom uses Accessibility to count short-form video views and display interventions you configure.</p>
+        <details className="install-expand restricted-settings">
+          <summary>If Android restricts Accessibility <ChevronDown size={20} aria-hidden="true" /></summary>
+          <p>After installing and before opening Stoppdoom, follow these steps. Menu names can vary by Android version and manufacturer. Skip this section if Accessibility is already available.</p>
+          <ol>
+            <li>Open <strong>Settings → Apps → See all apps</strong>.</li>
+            <li>Select <strong>Stoppdoom</strong>.</li>
+            <li>Tap the <strong>three-dot menu</strong> in the top-right corner.</li>
+            <li>Select <strong>Allow restricted settings</strong> and authenticate if prompted.</li>
+          </ol>
+          <p><a className="text-link" href={links.restrictedSettings}>Android’s guide to restricted settings</a></p>
+        </details>
+        <p>Open Stoppdoom and start onboarding. If you agree to the Accessibility disclosure, enable the service in Android Settings and return to finish setup. Usage Access is optional and separate, for app time measurement and limits.</p>
+        <p>Keep Play Protect enabled. A Play Protect appeal is pending. <a className="text-link" href={`${import.meta.env.BASE_URL}privacy/`}>Stoppdoom privacy policy</a></p>
+      </div>
+      <p className="install-note">Replacing a debug build? Export any history you want to keep before uninstalling it.</p>
     </section>
   )
 }
@@ -153,7 +197,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header" id="top">
-        <nav className="shell nav" aria-label="Main navigation"><Brand /><div className="flex items-center gap-4 sm:gap-6"><GitHubLink /><DownloadLink apk={apk} compact /></div></nav>
+        <nav className="shell nav" aria-label="Main navigation"><Brand /><GitHubLink /></nav>
       </header>
 
       <main id="main">

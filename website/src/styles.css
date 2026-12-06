@@ -44,7 +44,6 @@ p { line-height: 1.65; }
 .button, .icon-link { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; font-weight: 680; }
 .button { min-height: 3.15rem; padding: .75rem 1.2rem; border-radius: 999px; background: var(--color-ink); color: #fff; transition: background-color 180ms ease; }
 .button:hover { background: #405035; }
-.button.compact { min-height: 2.65rem; padding: .5rem .95rem; font-size: .875rem; }
 .icon-link { min-height: 2.65rem; color: var(--muted); font-size: .9rem; }
 .icon-link:hover, .footer-links a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
 .text-link { font-weight: 650; text-decoration: underline; text-underline-offset: .23em; text-decoration-color: #89947d; }
@@ -71,8 +70,8 @@ p { line-height: 1.65; }
 .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
 .feature-grid article { border: 1px solid var(--line); background: var(--surface); border-radius: 1.15rem; padding: clamp(1rem, 2.3vw, 1.6rem); }
 .feature-icon { display: inline-grid; place-items: center; min-width: 2.6rem; min-height: 2.6rem; border-radius: .7rem; margin-bottom: 1rem; background: var(--color-sage); color: #35492d; }
-.feature-grid h3, .steps h3 { font-weight: 740; font-size: 1.125rem; letter-spacing: -.035em; line-height: 1.22; }
-.feature-grid p, .steps p { margin-top: .4rem; color: var(--muted); }
+.feature-grid h3 { font-weight: 740; font-size: 1.125rem; letter-spacing: -.035em; line-height: 1.22; }
+.feature-grid p { margin-top: .4rem; color: var(--muted); }
 
 .gallery-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .85rem; }
 .gallery-card { min-width: 0; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
@@ -95,11 +94,25 @@ p { line-height: 1.65; }
 .privacy-card .section-heading { margin: 0; }
 .privacy-card .section-heading > p:not(.eyebrow) { color: #3c4a34; }
 
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; list-style: none; padding: 0; counter-reset: steps; }
-.steps li { border-top: 1px solid #aeb9a2; counter-increment: steps; padding-block: .95rem; }
-.steps li::before { display: block; color: var(--green); font-size: .875rem; font-weight: 730; content: "Step " counter(steps); margin-bottom: .45rem; }
-.install-note { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.15rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-.install-note strong { color: var(--color-ink); }
+.install-methods { display: grid; gap: .75rem; }
+.install-panel { min-width: 0; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--line); border-radius: 1.15rem; background: var(--surface); }
+.install-panel h3, .install-expand summary { font-size: 1.125rem; font-weight: 740; }
+.install-panel p, .install-panel ol { margin-top: .55rem; color: var(--muted); }
+.install-panel ol { list-style: decimal; padding-left: 1.4rem; line-height: 1.55; }
+.install-panel li + li { margin-top: .4rem; }
+.install-panel .button { margin-top: .9rem; }
+.install-expand summary { display: flex; align-items: center; justify-content: space-between; gap: .65rem; list-style: none; }
+.install-expand summary::-webkit-details-marker { display: none; }
+.install-expand summary svg { flex: none; transition: transform 180ms ease; }
+.install-expand[open] > summary svg { transform: rotate(180deg); }
+.install-commands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.install-commands h4 { margin-bottom: .35rem; font-size: .875rem; font-weight: 710; }
+.install-commands pre { overflow: auto; padding: .75rem; border-radius: .65rem; background: #eeefe6; font-size: .875rem; }
+.install-panel p > code, .install-panel li > code { overflow-wrap: anywhere; }
+.setup-panel { margin-top: 1.25rem; }
+.restricted-settings { margin-block: .9rem; padding: .75rem 0; border-block: 1px solid var(--line); }
+.restricted-settings summary { font-size: 1rem; }
+.install-note { margin-top: 1rem; color: var(--muted); font-size: .9rem; }
 
 .beta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.8rem, 6vw, 5rem); }
 .issues details, .roadmap li { border-bottom: 1px solid var(--line); }
@@ -129,7 +142,7 @@ p { line-height: 1.65; }
   .hero h1 { text-wrap: initial; }
   .hero-break { display: block; }
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .steps { grid-template-columns: 1fr; gap: .35rem; }
+  .install-commands { grid-template-columns: 1fr; }
 }
 @media (max-width: 31rem) {
   .hero { padding-top: 2.75rem; }
@@ -139,8 +152,6 @@ p { line-height: 1.65; }
   .brand { font-size: 1.25rem; gap: .35rem; }
   .brand img { width: 34px; height: 34px; }
   .nav { min-height: 4rem; gap: .5rem; }
-  .icon-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .icon-link { min-width: 2.5rem; }
   .feature-grid, .gallery-grid { gap: .65rem; }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-grid { grid-template-columns: 1fr; }
