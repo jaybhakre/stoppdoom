@@ -8,6 +8,7 @@ import '../../core/usage.dart';
 import '../app_time/app_time_widgets.dart';
 import '../limit_sheets.dart';
 import '../usage_widgets.dart';
+import 'accessibility_disclosure.dart';
 import 'onboarding_mascot.dart';
 
 class SetupGate extends StatefulWidget {
@@ -463,10 +464,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ? 'Waiting'
               : 'Off',
           active: status.connected,
-          action: status.accessibility
+          action: status.connected
               ? 'Manage Accessibility'
-              : 'Agree and open Accessibility',
-          open: _tracking.openProbeSettings,
+              : 'Enable Accessibility',
+          open: () => openTrackingAccessibility(
+            context,
+            _tracking,
+            enabling: !status.connected,
+          ),
         ),
         if (status.appTimeSupported)
           _permission(

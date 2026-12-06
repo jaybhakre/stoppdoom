@@ -12,6 +12,7 @@ import io.flutter.plugin.common.EventChannel
 import com.stoppdoom.stoppdoom.mindfulness.MindfulnessPreferences
 import android.content.Intent
 import android.provider.Settings
+import com.stoppdoom.stoppdoom.tracking.AccessibilityConsent
 import com.stoppdoom.stoppdoom.tracking.ProbeService
 import com.stoppdoom.stoppdoom.widget.WidgetPreviews
 import io.flutter.embedding.android.FlutterActivity
@@ -19,6 +20,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val accessibilityConsent by lazy { AccessibilityConsent(this) }
     private val history by lazy { HistoryRepository.get(this) }
     private var clockChannel: EventChannel? = null
     private var clockEvents: ClockEvents? = null
@@ -43,6 +45,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        accessibilityConsent.clearIfSystemDisabled()
         preferHighestRefreshRate()
         WidgetPreviews.publish(applicationContext)
     }
@@ -79,7 +82,7 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "trackingReady" -> if (history.failed) result.error("storage", "Tracking storage unavailable", null)
-                        else result.success(ProbeService.connected)
+                        else result.success(ProbeService.connected && accessibilityConsent.granted)
                     "historySnapshot" -> {
                         try {
                             val first = LocalDate.parse(call.argument<String>("first") ?: "")
@@ -169,13 +172,25 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "openProbeSettings" -> {
-                        getSharedPreferences("probe", MODE_PRIVATE).edit().putBoolean("historyConsent", true).apply()
-                        try {
-                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                            result.success(null)
-                        } catch (_: android.content.ActivityNotFoundException) {
-                            result.error("unavailable", "Accessibility settings unavailable", null)
+                        val accepted = call.arguments as? Boolean
+                        when {
+                            accepted == null -> result.error("invalid", "Accessibility action required", null)
+                            !accepted && !accessibilityConsent.granted ->
+                                result.error("consent", "Review the Accessibility disclosure first", null)
+                            accepted && !accessibilityConsent.accept() ->
+                                result.error("storage", "Could not save Accessibility consent", null)
+                            else -> try {
+                                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                result.success(null)
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                accessibilityConsent.clearIfSystemDisabled()
+                                result.error("unavailable", "Accessibility settings unavailable", null)
+                            }
                         }
+                    }
+                    "revokeProbeConsent" -> {
+                        if (accessibilityConsent.revoke()) result.success(null)
+                        else result.error("storage", "Could not withdraw Accessibility consent", null)
                     }
                     else -> result.notImplemented()
                 }

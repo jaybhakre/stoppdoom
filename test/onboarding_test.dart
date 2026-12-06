@@ -20,6 +20,7 @@ void main() {
   var hasShorts = false;
   final operations = <String>[];
   final saves = <Map>[];
+  final accessibilityChoices = <Object?>[];
 
   setUp(() {
     completed = false;
@@ -31,6 +32,7 @@ void main() {
     hasShorts = false;
     operations.clear();
     saves.clear();
+    accessibilityChoices.clear();
     messenger.setMockMethodCallHandler(SetupBridge.channel, (call) async {
       switch (call.method) {
         case 'status':
@@ -61,6 +63,8 @@ void main() {
           if (failCompletion) throw PlatformException(code: 'storage');
           completed = true;
           operations.add('complete');
+        case 'openSupportLink':
+          operations.add(call.arguments as String);
         case 'export':
           operations.add('export');
           return false;
@@ -71,6 +75,9 @@ void main() {
     });
     messenger.setMockMethodCallHandler(NativeBridge.channel, (call) async {
       operations.add(call.method);
+      if (call.method == 'openProbeSettings') {
+        accessibilityChoices.add(call.arguments);
+      }
       if (call.arguments case final Map options) {
         saves.add(options);
         if (call.method == 'configureTracking' &&
@@ -154,8 +161,15 @@ void main() {
         await tester.pumpAndSettle();
         await press(tester, 'Get started');
         expect(find.text('Off'), findsWidgets);
-        await press(tester, 'Agree and open Accessibility');
+        await press(tester, 'Enable Accessibility');
+        expect(find.text('Accessibility disclosure'), findsOneWidget);
+        expect(operations, isEmpty);
+        await press(tester, 'Not now');
+        expect(operations, isEmpty);
+        await press(tester, 'Enable Accessibility');
+        await press(tester, 'Agree and open settings');
         expect(operations, ['openProbeSettings']);
+        expect(accessibilityChoices, [true]);
         await press(tester, 'Continue');
         expect(find.text('Instagram Reels'), findsOneWidget);
         expect(find.text('YouTube Shorts'), findsNothing);
@@ -182,6 +196,20 @@ void main() {
       },
     );
   }
+
+  testWidgets('Usage Access and the privacy policy use separate actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(OnboardingScreen(onComplete: () {})));
+    await press(tester, 'Get started');
+    await press(tester, 'Open Usage Access');
+    expect(operations, ['openUsageAccess']);
+    expect(accessibilityChoices, isEmpty);
+
+    await tester.pumpWidget(host(const Scaffold(body: DataControls())));
+    await press(tester, 'Privacy policy');
+    expect(operations, ['openUsageAccess', 'privacy']);
+  });
 
   testWidgets('setup rechecks permission grants and revocation on resume', (
     tester,

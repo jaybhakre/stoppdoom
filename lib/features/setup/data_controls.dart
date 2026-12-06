@@ -78,6 +78,17 @@ class _DataControlsState extends State<DataControls> {
         ),
         const Divider(height: 1),
         ListTile(
+          leading: const Icon(Icons.policy_outlined),
+          title: const Text('Privacy policy'),
+          trailing: const Icon(Icons.open_in_new_rounded),
+          onTap: _busy
+              ? null
+              : () => _operate(
+                  () => _bridge.openSettingsLink(SettingsExternalLink.privacy),
+                  'Could not open the privacy policy.',
+                ),
+        ),
+        ListTile(
           leading: const Icon(Icons.file_download_outlined),
           title: const Text('Export history'),
           subtitle: const Text(

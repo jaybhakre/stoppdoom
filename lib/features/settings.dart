@@ -6,6 +6,7 @@ import '../core/setup_bridge.dart';
 import '../core/usage.dart';
 import 'doom_sounds.dart';
 import 'mindfulness_activities.dart';
+import 'setup/accessibility_disclosure.dart';
 import 'setup/data_controls.dart';
 import 'time/civil_time.dart';
 import 'time/date_of_birth_picker.dart';
@@ -15,50 +16,6 @@ void showSaveError(BuildContext context) {
   ScaffoldMessenger.of(
     context,
   ).showSnackBar(const SnackBar(content: Text('Could not save this setting.')));
-}
-
-Future<bool?> _confirmAccessibility(BuildContext context) => showDialog<bool>(
-  context: context,
-  builder: (context) => AlertDialog(
-    title: const Text('Enable tracking'),
-    scrollable: true,
-    content: const Text(
-      'Stoppdoom uses Android accessibility to identify the active app, show '
-      'configured interventions, and read visible control structure in Instagram '
-      'and YouTube. Tracking data stays on this device. You can turn off '
-      'Stoppdoom in Android Accessibility settings at any time.',
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: () => Navigator.pop(context, true),
-        child: const Text('Agree and open settings'),
-      ),
-    ],
-  ),
-);
-
-Future<void> openTrackingAccessibility(
-  BuildContext context,
-  NativeBridge bridge, {
-  required bool enabling,
-}) async {
-  if (enabling && await _confirmAccessibility(context) != true) return;
-  if (!context.mounted) return;
-  try {
-    await bridge.openProbeSettings();
-  } catch (_) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open Accessibility settings.'),
-        ),
-      );
-    }
-  }
 }
 
 enum SettingsSection {
@@ -367,6 +324,23 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (!saved) showSaveError(context);
   }
 
+  Future<void> changeAccessibility(bool enabled) async {
+    if (saving) return;
+    setState(() => saving = true);
+    try {
+      if (enabled) {
+        await openTrackingAccessibility(context, widget.bridge, enabling: true);
+      } else {
+        await widget.bridge.revokeProbeConsent();
+      }
+      if (mounted) setState(() => readiness = widget.bridge.trackingReady());
+    } catch (_) {
+      if (mounted) showSaveError(context);
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   Future<void> changeDateOfBirth(
     DateTime? current, {
     bool remove = false,
@@ -444,17 +418,15 @@ class _SettingsScreenState extends State<SettingsScreen>
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Stoppdoom accessibility'),
-              subtitle: const Text(
-                'Opens Android Accessibility settings',
+              subtitle: Text(
+                snapshot.data == true
+                    ? 'Turn off Accessibility and withdraw consent'
+                    : 'Review the disclosure and open Android settings',
               ),
               value: snapshot.data == true,
-              onChanged: snapshot.connectionState == ConnectionState.done
-                  ? (enabled) =>
-                        openTrackingAccessibility(
-                          context,
-                          widget.bridge,
-                          enabling: enabled,
-                        )
+              onChanged:
+                  !saving && snapshot.connectionState == ConnectionState.done
+                  ? changeAccessibility
                   : null,
             ),
           ],

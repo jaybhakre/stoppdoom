@@ -22,6 +22,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.graphics.Rect
 import android.os.Handler
@@ -39,10 +40,17 @@ class ProbeService : AccessibilityService() {
             private set
     }
 
+    private val consent by lazy { AccessibilityConsent(this) }
+    private val consentListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == AccessibilityConsent.VERSION_KEY && !consent.granted) {
+            disconnect()
+            disableSelf()
+        }
+    }
     private val history by lazy { HistoryRepository.get(this) }
     private val island by lazy { DoomIsland(this, ::canExpandIsland) }
     private val playback by lazy {
-        MindfulnessPlayback(this) { activeApplicationRoot()?.packageName?.toString() }
+        MindfulnessPlayback(this, ::foregroundPackage)
     }
     private val strict by lazy { StrictPanel(this, playback) }
     private var ignoreScrollBefore = 0L
@@ -57,7 +65,7 @@ class ProbeService : AccessibilityService() {
     private var visiblePause: Pair<FeedPause, Int?>? = null
     private val activityRotation = ActivityRotation()
     private val appInterventions by lazy {
-        AppInterventions(this, { activeApplicationRoot()?.packageName?.toString() },
+        AppInterventions(this, ::foregroundPackage,
             { strict.visible }, { scrollQuota != null },
             { if (visiblePause != null) hideFeedPanel(resumeAppTimer = false) },
             { geometryHost != null || reducer.pending != null || pendingQuotaCount != null },
@@ -96,6 +104,9 @@ class ProbeService : AccessibilityService() {
     private val reducer = FeedProbe()
     private val handler = Handler(Looper.getMainLooper())
     private var lastSurface: Surface? = null
+    // A window-state package is an early rejection hint, never proof of node ownership.
+    private var foregroundHint: WindowPackageHint? = null
+    private var verifiedForeground: WindowPackageHint? = null
     private var window = -1
     private var registered = false
     private val debug by lazy { applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 }
@@ -117,7 +128,7 @@ class ProbeService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
-        if (!getSharedPreferences("probe", MODE_PRIVATE).getBoolean("historyConsent", false)) {
+        if (!consent.granted) {
             disableSelf()
             return
         }
@@ -141,6 +152,7 @@ class ProbeService : AccessibilityService() {
             appInterventions.onWindowChanged()
         }
         connected = true
+        consent.preferences.registerOnSharedPreferenceChangeListener(consentListener)
         if (!registered) registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
             addAction(Intent.ACTION_TIME_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)
@@ -150,44 +162,67 @@ class ProbeService : AccessibilityService() {
         appInterventions.connected()
     }
 
-    private fun activeApplicationRoot(): AccessibilityNodeInfo? {
-        if (!connected || !getSystemService(PowerManager::class.java).isInteractive ||
+    private fun singleFocusedApp(): AccessibilityWindowInfo? {
+        if (!connected || !consent.granted || !getSystemService(PowerManager::class.java).isInteractive ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked) return null
         val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-        val app = apps.singleOrNull()
-        if (app == null || !app.isFocused) {
-            trace.message("window", "apps=${apps.size} active=${apps.count { it.isActive }} focused=${apps.count { it.isFocused }}")
-            return null
-        }
+        return apps.singleOrNull()?.takeIf { it.isFocused }
+    }
+
+    private fun activeApplicationRoot(
+        allowedPackages: Set<String>? = null,
+        expectedWindowId: Int? = null,
+        app: AccessibilityWindowInfo? = singleFocusedApp(),
+    ): AccessibilityNodeInfo? {
+        if (app == null || (expectedWindowId != null && app.id != expectedWindowId)) return null
+        if (allowedPackages != null && !mayReadFeedWindow(app.id, foregroundHint, allowedPackages)) return null
         val activeRoot = rootInActiveWindow ?: return null
         val overlay = activeRoot.windowId == island.windowId || activeRoot.windowId == strict.windowId ||
             activeRoot.windowId == appInterventions.windowId
         if (!app.isActive && !overlay) return null
-        return when {
+        val root = when {
             activeRoot.windowId == app.id -> activeRoot
             overlay -> app.root
             else -> null
         }
+        val packageName = root?.packageName?.toString() ?: return null
+        verifiedForeground = WindowPackageHint(app.id, packageName)
+        return root.takeIf { allowedPackages == null || packageName in allowedPackages }
     }
 
-    private fun activeHostRoot(): AccessibilityNodeInfo? {
-        val root = activeApplicationRoot() ?: return null
-        val host = hostOf(root)
-        if (host != null && !history.platformsLoaded) return null
-        if (host == null || !history.isEnabled(host.name)) {
-            leave()
-            return null
+    private fun foregroundPackage(): String? {
+        val app = singleFocusedApp() ?: return null
+        if (app.isActive) {
+            verifiedForeground?.takeIf { it.windowId == app.id }?.let { return it.packageName }
         }
-        return root
+        return activeApplicationRoot(app = app)?.packageName?.toString()
+    }
+
+    private fun activeHostRoot(expectedWindowId: Int? = null): AccessibilityNodeInfo? {
+        if (!history.platformsLoaded) return null
+        val enabled = Host.entries.filter { history.isEnabled(it.name) }.map { it.pkg }.toSet()
+        if (enabled.isEmpty()) return null
+        return activeApplicationRoot(enabled, expectedWindowId)
     }
 
     private fun hostOf(node: AccessibilityNodeInfo) =
         Host.entries.firstOrNull { it.pkg == node.packageName?.toString() }
 
-    private fun focusedApplicationRoot(): AccessibilityNodeInfo? =
+    private fun focusedApplicationWindow(): AccessibilityWindowInfo? =
         windows.singleOrNull {
             it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused && it.isActive
-        }?.root
+        }
+
+    private fun focusedApplicationRoot(host: Host): AccessibilityNodeInfo? =
+        focusedApplicationWindow()
+            ?.takeIf { mayReadFeedWindow(it.id, foregroundHint, setOf(host.pkg)) }
+            ?.root?.takeIf { hostOf(it) == host }
+
+    private fun focusedApplicationPackage(): String? {
+        val app = focusedApplicationWindow() ?: return null
+        return foregroundHint?.takeIf { it.windowId == app.id }?.packageName
+            ?: app.root?.packageName?.toString()
+    }
 
     private data class Evidence(
         val surface: Surface,
@@ -235,10 +270,23 @@ class ProbeService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (!connected || history.resetting) return
+        if (!connected || !consent.granted || history.resetting) return
         val type = event.eventType
         val windowEvent = type == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||
             type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        val sourceHost = Host.entries.firstOrNull { it.pkg == event.packageName?.toString() }
+        if (!windowEvent && (sourceHost == null || !history.isEnabled(sourceHost.name))) return
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.windowId >= 0) {
+            verifiedForeground = null
+            foregroundHint = event.packageName?.toString()?.let { WindowPackageHint(event.windowId, it) }
+        } else if (type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            verifiedForeground = null
+            if (android.os.Build.VERSION.SDK_INT >= 28 &&
+                event.windowChanges and AccessibilityEvent.WINDOWS_CHANGE_REMOVED != 0 &&
+                event.windowId == foregroundHint?.windowId) {
+                foregroundHint = null
+            }
+        }
         if (playback.active) {
             if (windowEvent) playback.foregroundChanged()
             if (playback.active || navigatingFromFeed) return
@@ -247,28 +295,30 @@ class ProbeService : AccessibilityService() {
         if (windowEvent) {
             val previous = visitHost
             if (previous != null) {
-                val foreground = focusedApplicationRoot()?.packageName?.toString()
+                val foreground = focusedApplicationPackage()
                 if (foreground != null && foreground != previous.pkg) leave("host")
             }
             appInterventions.onWindowChanged()
         }
-        probeFeed(event, windowEvent)
+        probeFeed(event, windowEvent, sourceHost)
     }
 
-    private fun probeFeed(event: AccessibilityEvent? = null, windowEvent: Boolean = true) {
+    private fun probeFeed(
+        event: AccessibilityEvent? = null,
+        windowEvent: Boolean = true,
+        sourceHost: Host? = null,
+    ) {
         if (history.resetting) return
         if (playback.active || navigatingFromFeed || appInterventions.visible) return
         if (event != null && window != -1 && event.windowId != window && event.windowId >= 0 &&
             (event.windowId == island.windowId || event.windowId == strict.windowId)) return
-        val sourceHost = Host.entries.firstOrNull { it.pkg == event?.packageName?.toString() }
-        if (sourceHost != null && event != null) trace.event(sourceHost, event)
-        if (!windowEvent && sourceHost == null) return
-        val root = activeHostRoot()
+        val root = activeHostRoot(if (windowEvent) null else event?.windowId)
         if (root == null) {
+            if (!windowEvent) return
             // A comment panel can briefly move focus to a separate same-host window.
             val previous = visitHost
             if (windowEvent && previous != null && !resetEntryInGap) {
-                val focused = focusedApplicationRoot()?.takeIf { hostOf(it) == previous }
+                val focused = previous.takeIf { history.isEnabled(it.name) }?.let(::focusedApplicationRoot)
                 if (focused != null && isCurrentFeedOverlay(previous, inspect(focused, previous))) {
                     return suspendForFeedOverlay()
                 }
@@ -278,6 +328,7 @@ class ProbeService : AccessibilityService() {
         val host = hostOf(root) ?: return leave()
         if (visitHost?.let { it != host } == true) leave("host")
         if (!windowEvent && (host != sourceHost || event?.windowId != root.windowId)) return
+        if (sourceHost == host && event != null && event.windowId == root.windowId) trace.event(host, event)
         val evidence = inspect(root, host)
         if (isCurrentFeedOverlay(host, evidence)) {
             window = root.windowId
@@ -544,7 +595,7 @@ class ProbeService : AccessibilityService() {
         if (!strict.visible) return
         hideFeedPanel(resumeAppTimer = !leaveFeed)
         if (!qualified(host)) {
-            val root = activeApplicationRoot()
+            val root = activeApplicationRoot(setOf(host.pkg))
             if (root != null && hostOf(root) == host && inspect(root, host).surface == Surface.OUTSIDE) {
                 if (leaveFeed) leave() else suspendForHostGap(resetEntry = true)
             } else if (leaveFeed && root != null && hostOf(root) == host) {
@@ -561,7 +612,7 @@ class ProbeService : AccessibilityService() {
             handler.postDelayed({
                 if (!navigatingFromFeed || generation != ticket) return@postDelayed
                 navigatingFromFeed = false
-                val root = activeApplicationRoot()
+                val root = activeApplicationRoot(setOf(host.pkg))
                 if (root != null && hostOf(root) == host && inspect(root, host).surface != Surface.OUTSIDE) {
                     performGlobalAction(GLOBAL_ACTION_HOME)
                 }
@@ -576,9 +627,8 @@ class ProbeService : AccessibilityService() {
     }
 
     private fun abandonIntervention(packageId: String) {
-        val root = activeApplicationRoot() ?: return suspendProbe()
-        if (root.packageName?.toString() != packageId) return leave()
-        val host = hostOf(root) ?: return suspendProbe()
+        val host = Host.entries.firstOrNull { it.pkg == packageId } ?: return suspendProbe()
+        val root = activeApplicationRoot(setOf(packageId)) ?: return suspendProbe()
         when (inspect(root, host).surface) {
             Surface.OUTSIDE -> suspendForHostGap(resetEntry = true)
             Surface.FEED -> {
@@ -725,6 +775,9 @@ class ProbeService : AccessibilityService() {
     private fun disconnect() {
         val wasConnected = connected
         connected = false
+        foregroundHint = null
+        verifiedForeground = null
+        if (wasConnected) consent.preferences.unregisterOnSharedPreferenceChangeListener(consentListener)
         appInterventions.disconnected()
         history.onFeedPreferencesChanged = null
         history.beforeHistoryReset = null
@@ -735,6 +788,10 @@ class ProbeService : AccessibilityService() {
         registered = false
     }
 
-    override fun onUnbind(intent: Intent): Boolean { disconnect(); return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent): Boolean {
+        disconnect()
+        consent.clearIfSystemDisabled()
+        return super.onUnbind(intent)
+    }
     override fun onDestroy() { disconnect(); super.onDestroy() }
 }

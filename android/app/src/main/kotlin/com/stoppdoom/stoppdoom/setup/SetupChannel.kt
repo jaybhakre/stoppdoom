@@ -59,6 +59,7 @@ internal class SetupChannel(
             "coffee" -> "https://buymeacoffee.com/stoppdoom"
             "kulhad" -> "https://kulhad.co/stoppdoom"
             "feedback" -> "https://tally.so/r/ArL1Ky"
+            "privacy" -> "https://jaybhakre.github.io/stoppdoom/privacy/"
             else -> {
                 result.error("invalid", "Unknown Settings link.", null)
                 return

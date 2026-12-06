@@ -9,6 +9,7 @@ import '../features/home/home_cards.dart' show MascotFeedback;
 import '../features/home/home_screen.dart';
 import '../features/insights_screen.dart';
 import '../features/settings.dart';
+import '../features/setup/accessibility_disclosure.dart';
 import '../features/setup/onboarding.dart';
 import '../features/time/time_screen.dart';
 import '../features/usage_screens.dart';
@@ -138,6 +139,7 @@ class _StoppdoomAppState extends State<StoppdoomApp>
             usage,
             trackingStatus,
             uiRevision: usage.uiRevision,
+            refreshTrackingStatus: refreshTrackingStatus,
           ),
         ),
       );
@@ -310,9 +312,15 @@ class _UsageState extends ChangeNotifier {
 }
 
 class _Shell extends StatefulWidget {
-  const _Shell(this.usage, this.trackingStatus, {required this.uiRevision});
+  const _Shell(
+    this.usage,
+    this.trackingStatus, {
+    required this.uiRevision,
+    required this.refreshTrackingStatus,
+  });
 
   final TrackingStatus trackingStatus;
+  final Future<void> Function() refreshTrackingStatus;
   final _UsageState usage;
   final int uiRevision;
 
@@ -368,8 +376,16 @@ class _ShellState extends State<_Shell> {
     }
   }
 
-  void _openSettings({SettingsSection? section}) {
-    Navigator.push(
+  Future<void> _enableAccessibility() async {
+    try {
+      await openTrackingAccessibility(context, usage.bridge, enabling: true);
+    } catch (_) {
+      if (mounted) showSaveError(context);
+    }
+  }
+
+  Future<void> _openSettings({SettingsSection? section}) async {
+    await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (routeContext) {
@@ -394,6 +410,9 @@ class _ShellState extends State<_Shell> {
         },
       ),
     );
+    if (mounted && section == SettingsSection.tracking) {
+      await widget.refreshTrackingStatus();
+    }
   }
 
   Future<void> _openManageApps({bool includeScrollTracking = false}) async {
@@ -431,7 +450,7 @@ class _ShellState extends State<_Shell> {
           if (accessibilityActive) {
             _openManageApps(includeScrollTracking: true);
           } else {
-            openTrackingAccessibility(context, usage.bridge, enabling: true);
+            unawaited(_enableAccessibility());
           }
         },
         retry: usage.error ? usage.refresh : null,

@@ -5,8 +5,11 @@ class NativeBridge {
 
   static const channel = MethodChannel('com.stoppdoom.stoppdoom/v1/tracking');
 
-  Future<void> openProbeSettings() =>
-      channel.invokeMethod<void>('openProbeSettings');
+  Future<void> openProbeSettings({required bool acceptedDisclosure}) =>
+      channel.invokeMethod<void>('openProbeSettings', acceptedDisclosure);
+
+  Future<void> revokeProbeConsent() =>
+      channel.invokeMethod<void>('revokeProbeConsent');
 
   Future<bool> trackingReady() async {
     final ready = await channel.invokeMethod<bool>('trackingReady');

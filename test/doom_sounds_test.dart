@@ -57,10 +57,14 @@ void main() {
     await tester.tap(find.text('Stop preview'));
     await tester.pumpAndSettle();
     expect(calls.last.method, 'stopSoundPreview');
+    await tester.tap(find.text('Manage sounds'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Import local audio'));
     await tester.pumpAndSettle();
     expect(settings['id'], 'tap');
     cancel = false;
+    await tester.tap(find.text('Manage sounds'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Import local audio'));
     await tester.pumpAndSettle();
     expect(settings['id'], 'local');

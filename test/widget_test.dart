@@ -67,7 +67,10 @@ void main() {
         case 'trackingReady':
           return trackingReady;
         case 'openProbeSettings':
-          openedAccessibility = true;
+          openedAccessibility = call.arguments == true;
+          return null;
+        case 'revokeProbeConsent':
+          trackingReady = false;
           return null;
         case 'civilClock':
           final start = DateTime.utc(now.year, now.month, now.day);
@@ -317,6 +320,31 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Enable tracking'), findsOneWidget);
+  });
+
+  testWidgets('Tracking settings can withdraw Accessibility consent', (
+    tester,
+  ) async {
+    trackingReady = true;
+    await tester.pumpWidget(StoppdoomApp(now: () => now));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tracking'));
+    await tester.pumpAndSettle();
+    final toggle = find.widgetWithText(
+      SwitchListTile,
+      'Stoppdoom accessibility',
+    );
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Tracking is off'), findsOneWidget);
   });
 
   testWidgets('Insights filters civil ranges and handles zero baseline', (

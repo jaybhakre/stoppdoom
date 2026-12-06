@@ -27,7 +27,7 @@ class SetupStatus {
   final Map<Feed, Budget> feeds;
 }
 
-enum SettingsExternalLink { coffee, kulhad, feedback }
+enum SettingsExternalLink { coffee, kulhad, feedback, privacy }
 
 class SetupBridge {
   const SetupBridge();
